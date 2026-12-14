@@ -1,0 +1,1967 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>OpenPhone Manager</title>
+<style>
+:root {
+  --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  --green: #2ecc71;
+  --green-bright: #34d375;
+  --green-dim: rgba(46, 204, 113, 0.16);
+  --blue: #3b82f6;
+  --blue-dim: rgba(59, 130, 246, 0.16);
+  --red: #ef4444;
+  --red-dim: rgba(239, 68, 68, 0.16);
+  --amber: #f59e0b;
+  --amber-dim: rgba(245, 158, 11, 0.16);
+  --pcb-bg: #113020;
+  --pcb-dot: rgba(82, 209, 136, 0.16);
+  --pcb-border: rgba(82, 209, 136, 0.22);
+  --radius-xl: 24px;
+  --radius-lg: 18px;
+  --radius-md: 14px;
+  --radius-pill: 999px;
+  --scale: 1;
+}
+
+.surface-dark {
+  --bg: #0c0e0c;
+  --surface: #161916;
+  --surface-2: #1e221e;
+  --surface-hover: #252a25;
+  --border: rgba(255, 255, 255, 0.08);
+  --text: #f3f5f3;
+  --text-muted: #8b948b;
+  --text-subtle: #646d64;
+  --shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+  --pill-bg: #1e221e;
+  --seg-off: #272c27;
+  --seg-on: #2ecc71;
+  --btn-circle: #1a1e1a;
+}
+
+.surface-light {
+  --bg: #f1f2ef;
+  --surface: #ffffff;
+  --surface-2: #f6f7f5;
+  --surface-hover: #eceee9;
+  --border: rgba(20, 26, 20, 0.08);
+  --text: #141814;
+  --text-muted: #767d76;
+  --text-subtle: #979e97;
+  --shadow: 0 4px 18px rgba(16, 24, 16, 0.05);
+  --pill-bg: #ffffff;
+  --seg-off: #e4e6e2;
+  --seg-on: #191d19;
+  --btn-circle: #ffffff;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  font-size: calc(16px * var(--scale));
+  background: #0c0e0c;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  transition: background-color 0.25s ease, color 0.25s ease;
+  overflow-x: hidden;
+  line-height: 1.4;
+}
+
+button, input, select {
+  font-family: inherit;
+  color: inherit;
+}
+
+button:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+
+.app-shell {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 14px 16px 40px;
+  min-height: 100vh;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0 18px;
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--bg);
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.topbar-title {
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-align: center;
+  flex: 1;
+}
+
+.icon-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--btn-circle);
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.15s ease, background-color 0.15s ease;
+  box-shadow: var(--shadow);
+  flex-shrink: 0;
+}
+
+.icon-btn:hover { background: var(--surface-hover); }
+.icon-btn:active { transform: scale(0.95); }
+
+.brand-lockup {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #171b17;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--green);
+}
+
+.brand-greeting { font-size: 0.78rem; color: var(--text-muted); display: block; }
+.brand-name { font-size: 1.05rem; font-weight: 700; letter-spacing: -0.02em; display: block; }
+
+.pcb-card {
+  position: relative;
+  border-radius: var(--radius-xl);
+  padding: 22px;
+  background-color: var(--pcb-bg);
+  background-image:
+    radial-gradient(var(--pcb-dot) 1.4px, transparent 1.4px),
+    linear-gradient(145deg, #133725 0%, #0b2216 100%);
+  background-size: 14px 14px, 100% 100%;
+  border: 1px solid var(--pcb-border);
+  color: #f0f7f2;
+  overflow: hidden;
+  box-shadow: 0 12px 30px rgba(8, 24, 15, 0.26);
+}
+
+.pcb-trace {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 54px;
+  pointer-events: none;
+  opacity: 0.35;
+}
+
+.pcb-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.pcb-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #b7d7c2;
+}
+
+.gold-pads {
+  display: grid;
+  grid-template-columns: repeat(6, 5px);
+  gap: 4px;
+}
+
+.gold-pads span {
+  width: 5px;
+  height: 5px;
+  border-radius: 1.5px;
+  background: #d9b85b;
+  opacity: 0.85;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.dot-green { background: var(--green); box-shadow: 0 0 8px rgba(46, 204, 113, 0.65); }
+.dot-red { background: var(--red); box-shadow: 0 0 8px rgba(239, 68, 68, 0.6); }
+.dot-amber { background: var(--amber); }
+.dot-gray { background: #6c746c; }
+
+.hero-heading {
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  margin: 4px 0 14px;
+}
+
+.hero-heading span {
+  display: block;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.info-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--pill-bg);
+  border: 1px solid var(--border);
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--text);
+  box-shadow: var(--shadow);
+}
+
+.temp-big {
+  font-size: 3rem;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.temp-big span {
+  font-size: 1.6rem;
+  color: #8ab39a;
+  font-weight: 500;
+}
+
+.temp-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+.delta-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(46, 204, 113, 0.16);
+  color: #7ee8a8;
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+
+.delta-pill.warn { background: rgba(245, 158, 11, 0.22); color: #fcd34d; }
+
+.volt-text {
+  font-size: 0.8rem;
+  color: #8fb59f;
+  font-family: var(--font-mono);
+}
+
+.pcb-footer {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-top: 22px;
+  position: relative;
+  z-index: 2;
+  gap: 10px;
+}
+
+.pcb-meta {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  color: #7ea38c;
+  text-transform: uppercase;
+  word-break: break-word;
+}
+
+.live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  color: #a9e5be;
+  flex-shrink: 0;
+}
+
+.quick-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 18px 0 22px;
+}
+
+.quick-tile {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 14px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  transition: transform 0.15s ease, background-color 0.15s ease;
+  min-height: 88px;
+}
+
+.quick-tile:hover { background: var(--surface-hover); }
+.quick-tile:active { transform: scale(0.97); }
+
+.quick-circle {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text);
+}
+
+.quick-circle.primary { background: var(--green); color: #ffffff; }
+.quick-label { font-size: 0.78rem; font-weight: 500; color: var(--text); text-align: center; }
+
+.bento-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.bento-right { display: flex; flex-direction: column; gap: 12px; }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: 18px;
+  box-shadow: var(--shadow);
+}
+
+.card-dark {
+  background: #141714;
+  color: #f3f5f3;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius-xl);
+  padding: 18px;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+}
+
+.card-label { font-size: 0.78rem; color: var(--text-muted); font-weight: 500; }
+.card-dark .card-label { color: #8e978e; }
+
+.gauge-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 204px;
+}
+
+.gauge-wrap {
+  position: relative;
+  width: 132px;
+  height: 132px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gauge-center {
+  position: absolute;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: #141714;
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.05;
+}
+
+.gauge-center small { font-size: 0.62rem; color: #94a394; font-weight: 500; }
+.surface-dark .gauge-center { background: #232823; }
+
+.metric-val-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 6px 0 12px;
+}
+
+.metric-big { font-size: 1.32rem; font-weight: 700; letter-spacing: -0.02em; }
+.metric-sub { font-size: 0.78rem; color: var(--text-muted); }
+.card-dark .metric-sub { color: #8c958c; }
+
+.dot-meter { display: grid; grid-template-columns: repeat(14, 1fr); gap: 4px; }
+.dot-meter span { aspect-ratio: 1; border-radius: 50%; background: var(--seg-off); }
+.dot-meter span.on { background: var(--seg-on); }
+.card-dark .dot-meter span { background: #2a2f2a; }
+.card-dark .dot-meter span.on { background: var(--green); }
+
+.activity-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.net-pill {
+  padding: 5px 11px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  font-size: 0.74rem;
+  font-family: var(--font-mono);
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.dot-chart {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 6px;
+  align-items: end;
+  padding-top: 26px;
+}
+
+.dot-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  position: relative;
+}
+
+.peak-badge {
+  position: absolute;
+  top: -26px;
+  background: #141714;
+  color: #ffffff;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
+}
+
+.surface-dark .peak-badge { background: var(--green); color: #072011; }
+
+.dot-cell { width: 7px; height: 7px; border-radius: 50%; background: var(--seg-off); }
+.dot-cell.active { background: var(--seg-on); }
+.dot-cell.peak { background: var(--green); }
+.dot-col-lbl { font-size: 0.68rem; color: var(--text-muted); margin-top: 4px; font-family: var(--font-mono); }
+.dot-col-lbl.peak-lbl { color: var(--text); font-weight: 700; }
+
+.cores-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  font-size: 0.78rem;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 22px 2px 12px;
+}
+
+.section-title { font-size: 1rem; font-weight: 700; letter-spacing: -0.01em; }
+.section-meta { font-size: 0.8rem; color: var(--text-muted); }
+
+.manage-list {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+
+.manage-item {
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  cursor: pointer;
+  text-align: left;
+  transition: background-color 0.15s ease;
+  min-height: 64px;
+}
+
+.manage-item:last-child { border-bottom: none; }
+.manage-item:hover { background: var(--surface-hover); }
+
+.manage-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text);
+  flex-shrink: 0;
+}
+
+.manage-text { flex: 1; min-width: 0; }
+.manage-title { font-size: 0.94rem; font-weight: 600; display: block; }
+.manage-sub { font-size: 0.78rem; color: var(--text-muted); display: block; margin-top: 1px; }
+
+.health-card { margin-top: 18px; }
+.health-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 16px; }
+.health-title { font-size: 1.2rem; font-weight: 700; }
+.health-title span { color: #7c857c; font-weight: 500; }
+.health-host { font-family: var(--font-mono); font-size: 0.76rem; color: #7c857c; }
+
+.health-row { margin-bottom: 14px; }
+.health-row-top { display: flex; justify-content: space-between; font-size: 0.82rem; margin-bottom: 6px; gap: 10px; }
+.health-row-top span:last-child { color: #a8b2a8; font-family: var(--font-mono); font-size: 0.78rem; text-align: right; }
+
+.bar-track { height: 5px; border-radius: 4px; background: #262c26; overflow: hidden; }
+.surface-light .card .bar-track { background: #e6e8e4; }
+.bar-fill { height: 100%; border-radius: 4px; background: var(--green); transition: width 0.3s ease; }
+.bar-fill.blue { background: var(--blue); }
+.bar-fill.amber { background: var(--amber); }
+.bar-fill.red { background: var(--red); }
+
+.spec-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.spec-pill { padding: 5px 11px; border-radius: var(--radius-pill); background: #222722; color: #b4bdb4; font-size: 0.74rem; }
+
+.badge {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  padding: 3px 8px;
+  border-radius: var(--radius-pill);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.badge-green { background: var(--green-dim); color: var(--green); }
+.badge-red { background: var(--red-dim); color: var(--red); }
+.badge-amber { background: var(--amber-dim); color: var(--amber); }
+.badge-blue { background: var(--blue-dim); color: var(--blue); }
+.badge-gray { background: var(--surface-2); color: var(--text-muted); }
+
+.kpi-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; text-align: center; }
+.kpi-val { font-size: 1.02rem; font-weight: 700; }
+.kpi-lbl { font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; }
+.kpi-foot { text-align: center; font-size: 0.74rem; color: var(--text-muted); margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); }
+
+.action-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+
+.btn {
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  padding: 9px 14px;
+  border-radius: var(--radius-md);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  min-height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.btn:hover { background: var(--surface-hover); }
+.btn-primary { background: var(--green); color: #072011; border-color: transparent; }
+.btn-primary:hover { background: var(--green-bright); }
+.btn-danger { background: var(--red-dim); color: var(--red); border-color: rgba(239, 68, 68, 0.25); }
+.btn-sm { padding: 6px 11px; min-height: 36px; font-size: 0.76rem; }
+
+.sensor-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.sensor-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 14px;
+  box-shadow: var(--shadow);
+}
+.sensor-val { font-family: var(--font-mono); font-size: 0.88rem; font-weight: 700; margin-top: 6px; word-break: break-word; }
+
+.touch-pad {
+  width: 100%;
+  height: 220px;
+  border-radius: var(--radius-lg);
+  background: #101410;
+  border: 1px solid var(--pcb-border);
+  touch-action: none;
+  display: block;
+}
+
+.cam-preview {
+  width: 100%;
+  max-height: 240px;
+  border-radius: var(--radius-md);
+  background: #0d100d;
+  object-fit: cover;
+  margin-top: 12px;
+}
+
+.row-between { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
+.device-list { display: flex; flex-direction: column; gap: 10px; }
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.62);
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 60;
+  padding: 16px;
+}
+.modal-backdrop.open { display: flex; }
+@media (min-width: 640px) { .modal-backdrop { align-items: center; } }
+
+.modal-sheet {
+  width: 100%;
+  max-width: 480px;
+  max-height: 88vh;
+  overflow-y: auto;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: 20px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+}
+
+.modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.modal-title { font-size: 1.08rem; font-weight: 700; }
+.field { margin-bottom: 14px; }
+.field label { display: block; font-size: 0.78rem; font-weight: 600; color: var(--text-muted); margin-bottom: 6px; }
+
+.pixel-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.pixel-overlay.open { display: flex; }
+.pixel-hint {
+  background: rgba(0, 0, 0, 0.65);
+  color: #ffffff;
+  padding: 10px 18px;
+  border-radius: var(--radius-pill);
+  font-size: 0.86rem;
+}
+
+.toast {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%) translateY(90px);
+  background: #141814;
+  color: #f3f5f3;
+  border: 1px solid rgba(46, 204, 113, 0.35);
+  padding: 11px 18px;
+  border-radius: var(--radius-pill);
+  font-size: 0.84rem;
+  font-weight: 500;
+  z-index: 90;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  transition: transform 0.25s ease;
+  max-width: calc(100vw - 32px);
+  text-align: center;
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+.fs-exit { position: fixed; top: 12px; right: 12px; z-index: 80; display: none; }
+
+@media (max-width: 440px) {
+  .bento-grid, .sensor-grid { grid-template-columns: 1fr; }
+  .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+}
+</style>
+</head>
+<body class="surface-light">
+<button type="button" id="fsExitBtn" class="btn btn-sm fs-exit">Exit Full Screen</button>
+<div id="app" class="app-shell"></div>
+<div id="modalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div id="modalSheet" class="modal-sheet"></div>
+</div>
+<div id="pixelOverlay" class="pixel-overlay" role="button" tabindex="0">
+  <div class="pixel-hint">Tap anywhere to cycle colors and test pixels</div>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  const PREFS_KEY = 'openphone_live_prefs_v1';
+
+  const ICONS = {
+    phone: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>',
+    back: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
+    settings: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+    refresh: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg>',
+    battery: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="18" height="10" rx="2"/><line x1="22" y1="11" x2="22" y2="13"/></svg>',
+    storage: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>',
+    wifi: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>',
+    shield: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+    activity: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>',
+    compass: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>',
+    screen: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>',
+    camera: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>',
+    check: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>',
+    arrowRight: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 5l7 7-7 7"/></svg>',
+    clock: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>',
+    signal: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 20h.01"/><path d="M7 20v-4"/><path d="M12 20v-8"/><path d="M17 20V8"/><path d="M22 20V4"/></svg>',
+    close: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>'
+  };
+
+  let prefs = { themeMode: 'light', textScale: 1 };
+  try {
+    const saved = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}');
+    if (saved.themeMode) prefs.themeMode = saved.themeMode;
+    if (saved.textScale) prefs.textScale = saved.textScale;
+  } catch (e) {}
+
+  function savePrefs() {
+    try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch (e) {}
+  }
+
+  const live = {
+    view: 'dashboard',
+    startedAt: Date.now(),
+    deviceName: 'This Phone',
+    platform: navigator.platform || 'Unknown',
+    osVersion: '',
+    arch: '',
+    gpu: 'Detecting GPU...',
+    cores: navigator.hardwareConcurrency || null,
+    ramGb: navigator.deviceMemory || null,
+    heapUsedMb: null,
+    heapLimitMb: null,
+    online: navigator.onLine,
+    netType: 'Unknown',
+    netEff: '',
+    downlink: null,
+    rtt: null,
+    saveData: false,
+    batterySupported: Boolean(navigator.getBattery),
+    batteryLevel: null,
+    charging: null,
+    chargingTime: null,
+    dischargingTime: null,
+    storageUsageMb: null,
+    storageQuotaMb: null,
+    storagePersisted: null,
+    fps: 0,
+    fpsHistory: [0, 0, 0, 0, 0, 0, 0, 0],
+    maxObservedFps: 60,
+    frameMs: 0,
+    screenW: window.screen.width,
+    screenH: window.screen.height,
+    viewportW: window.innerWidth,
+    viewportH: window.innerHeight,
+    dpr: window.devicePixelRatio || 1,
+    colorDepth: window.screen.colorDepth || 24,
+    orientation: (window.screen.orientation && window.screen.orientation.type) || 'portrait',
+    gamutP3: window.matchMedia && window.matchMedia('(color-gamut: p3)').matches,
+    hdr: window.matchMedia && window.matchMedia('(dynamic-range: high)').matches,
+    maxTouchPoints: navigator.maxTouchPoints || 0,
+    sensorsActive: false,
+    sensorsStatus: 'Tap "Start live sensors" to read IMU',
+    accel: { x: null, y: null, z: null },
+    gyro: { a: null, b: null, g: null },
+    orient: { a: null, b: null, g: null },
+    gpsStatus: 'Idle',
+    gps: null,
+    mediaDevices: { video: 0, audioIn: 0, audioOut: 0, checked: false },
+    micActive: false,
+    micLevel: 0,
+    camActive: false,
+    permissions: {},
+    bluetoothSupported: 'bluetooth' in navigator,
+    nfcSupported: 'NDEFReader' in window,
+    vibrateSupported: typeof navigator.vibrate === 'function',
+    secureContext: Boolean(window.isSecureContext),
+    cookiesEnabled: Boolean(navigator.cookieEnabled),
+    touchCount: 0,
+    activeTouches: []
+  };
+
+  let audioCtx = null;
+  let micStream = null;
+  let micRaf = null;
+  let camStream = null;
+  let pixelColors = ['#ef4444', '#22c55e', '#3b82f6', '#ffffff', '#000000', '#808080'];
+  let pixelIdx = 0;
+
+  function esc(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+
+  function applyTheme() {
+    document.documentElement.style.setProperty('--scale', String(prefs.textScale || 1));
+    const dark = prefs.themeMode === 'dark';
+    document.body.classList.toggle('surface-dark', dark);
+    document.body.classList.toggle('surface-light', !dark);
+  }
+
+  function formatBytesMb(mb) {
+    if (mb == null || isNaN(mb)) return 'Unavailable';
+    if (mb >= 1024) return (mb / 1024).toFixed(2) + ' GB';
+    return mb.toFixed(1) + ' MB';
+  }
+
+  function formatDuration(sec) {
+    if (sec == null || !isFinite(sec) || sec <= 0) return '';
+    const h = Math.floor(sec / 3600);
+    const m = Math.floor((sec % 3600) / 60);
+    return h > 0 ? `${h}h ${m}m` : `${m}m`;
+  }
+
+  function sessionUptime() {
+    const sec = Math.floor((Date.now() - live.startedAt) / 1000);
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return m > 0 ? `session ${m}m ${s}s` : `session ${s}s`;
+  }
+
+  function detectGpu() {
+    try {
+      const c = document.createElement('canvas');
+      const gl = c.getContext('webgl') || c.getContext('experimental-webgl');
+      if (!gl) { live.gpu = 'WebGL unavailable'; return; }
+      const ext = gl.getExtension('WEBGL_debug_renderer_info');
+      if (ext) {
+        live.gpu = gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) || gl.getParameter(gl.RENDERER) || 'WebGL GPU';
+      } else {
+        live.gpu = gl.getParameter(gl.RENDERER) || 'WebGL GPU';
+      }
+    } catch (e) {
+      live.gpu = 'WebGL unavailable';
+    }
+  }
+
+  async function detectClientHints() {
+    try {
+      if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
+        const h = await navigator.userAgentData.getHighEntropyValues(['model', 'platform', 'platformVersion', 'architecture', 'bitness']);
+        if (h.model) live.deviceName = h.model;
+        if (h.platform) live.platform = h.platform;
+        if (h.platformVersion) live.osVersion = h.platformVersion;
+        if (h.architecture) live.arch = `${h.architecture}${h.bitness ? ' ' + h.bitness + '-bit' : ''}`;
+      } else {
+        const ua = navigator.userAgent || '';
+        const m = ua.match(/Android\s([\d.]+);\s*([^;)]+)/i);
+        if (m) {
+          live.platform = 'Android';
+          live.osVersion = m[1];
+          live.deviceName = m[2].trim();
+        } else if (/iPhone/i.test(ua)) {
+          live.platform = 'iOS';
+          live.deviceName = 'iPhone';
+        }
+      }
+    } catch (e) {}
+  }
+
+  function readNetwork() {
+    live.online = navigator.onLine;
+    const c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    if (c) {
+      live.netType = c.type || (c.effectiveType ? c.effectiveType.toUpperCase() : 'Connected');
+      live.netEff = c.effectiveType ? c.effectiveType.toUpperCase() : '';
+      live.downlink = typeof c.downlink === 'number' ? c.downlink : null;
+      live.rtt = typeof c.rtt === 'number' ? c.rtt : null;
+      live.saveData = Boolean(c.saveData);
+    }
+  }
+
+  function readHeap() {
+    if (performance && performance.memory) {
+      live.heapUsedMb = performance.memory.usedJSHeapSize / (1024 * 1024);
+      live.heapLimitMb = performance.memory.jsHeapSizeLimit / (1024 * 1024);
+    }
+  }
+
+  async function readBattery() {
+    if (!navigator.getBattery) {
+      live.batterySupported = false;
+      return;
+    }
+    try {
+      const bat = await navigator.getBattery();
+      live.batterySupported = true;
+      const sync = () => {
+        live.batteryLevel = Math.round(bat.level * 100);
+        live.charging = Boolean(bat.charging);
+        live.chargingTime = bat.chargingTime;
+        live.dischargingTime = bat.dischargingTime;
+        render();
+      };
+      sync();
+      bat.addEventListener('levelchange', sync);
+      bat.addEventListener('chargingchange', sync);
+      bat.addEventListener('chargingtimechange', sync);
+      bat.addEventListener('dischargingtimechange', sync);
+    } catch (e) {
+      live.batterySupported = false;
+    }
+  }
+
+  async function readStorage() {
+    try {
+      if (navigator.storage && navigator.storage.estimate) {
+        const est = await navigator.storage.estimate();
+        if (typeof est.usage === 'number') live.storageUsageMb = est.usage / (1024 * 1024);
+        if (typeof est.quota === 'number') live.storageQuotaMb = est.quota / (1024 * 1024);
+      }
+      if (navigator.storage && navigator.storage.persisted) {
+        live.storagePersisted = await navigator.storage.persisted();
+      }
+    } catch (e) {}
+  }
+
+  async function readMediaDevices() {
+    try {
+      if (navigator.mediaDevices && navigator.mediaDevices.enumerateDevices) {
+        const list = await navigator.mediaDevices.enumerateDevices();
+        live.mediaDevices = {
+          video: list.filter(d => d.kind === 'videoinput').length,
+          audioIn: list.filter(d => d.kind === 'audioinput').length,
+          audioOut: list.filter(d => d.kind === 'audiooutput').length,
+          checked: true
+        };
+      }
+    } catch (e) {}
+  }
+
+  async function readPermissions() {
+    if (!navigator.permissions || !navigator.permissions.query) return;
+    const names = ['geolocation', 'camera', 'microphone', 'notifications'];
+    for (const n of names) {
+      try {
+        const res = await navigator.permissions.query({ name: n });
+        live.permissions[n] = res.state;
+      } catch (e) {
+        live.permissions[n] = 'unavailable';
+      }
+    }
+  }
+
+  let frameCount = 0;
+  let lastFpsTs = performance.now();
+  function fpsLoop(now) {
+    frameCount++;
+    const diff = now - lastFpsTs;
+    if (diff >= 1000) {
+      const currentFps = Math.round((frameCount * 1000) / diff);
+      live.fps = currentFps;
+      live.frameMs = Number((diff / Math.max(1, frameCount)).toFixed(1));
+      if (currentFps > live.maxObservedFps) live.maxObservedFps = currentFps;
+      live.fpsHistory = live.fpsHistory.slice(1).concat([currentFps]);
+      frameCount = 0;
+      lastFpsTs = now;
+      readHeap();
+      readNetwork();
+      if (live.view === 'dashboard' && !document.getElementById('modalBackdrop').classList.contains('open')) {
+        updateLiveDashboardNodes();
+      }
+    }
+    requestAnimationFrame(fpsLoop);
+  }
+
+  function updateLiveDashboardNodes() {
+    const fpsEl = document.getElementById('liveFpsVal');
+    if (fpsEl) fpsEl.textContent = `${live.fps} FPS`;
+    const frameEl = document.getElementById('liveFrameMs');
+    if (frameEl) frameEl.textContent = `${live.frameMs} ms/frame`;
+    const upEl = document.getElementById('liveSessionPill');
+    if (upEl) upEl.innerHTML = `${ICONS.clock} ${esc(sessionUptime())}`;
+    const chartEl = document.getElementById('liveFpsChart');
+    if (chartEl) chartEl.innerHTML = buildFpsChartHtml();
+  }
+
+  function renderRadialGauge(val, maxVal, unit) {
+    const pct = maxVal > 0 ? Math.max(0, Math.min(100, (val / maxVal) * 100)) : 0;
+    const total = 36;
+    const filled = Math.round((pct / 100) * total);
+    let lines = '';
+    for (let i = 0; i < total; i++) {
+      const angle = (i / total) * 360 - 90;
+      const rad = (angle * Math.PI) / 180;
+      const x1 = 66 + Math.cos(rad) * 44;
+      const y1 = 66 + Math.sin(rad) * 44;
+      const x2 = 66 + Math.cos(rad) * 58;
+      const y2 = 66 + Math.sin(rad) * 58;
+      let stroke = 'var(--seg-off)';
+      if (i < filled) stroke = i >= filled - 2 ? 'var(--green)' : 'var(--seg-on)';
+      lines += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${stroke}" stroke-width="2.4" stroke-linecap="round"/>`;
+    }
+    return `<div class="gauge-wrap"><svg width="132" height="132" viewBox="0 0 132 132">${lines}</svg><div class="gauge-center"><span>${Math.round(val)}</span><small>${esc(unit)}</small></div></div>`;
+  }
+
+  function renderDotMeter(ratio, count) {
+    const on = Math.round(Math.max(0, Math.min(1, ratio)) * count);
+    let html = '<div class="dot-meter">';
+    for (let i = 0; i < count; i++) html += `<span class="${i < on ? 'on' : ''}"></span>`;
+    return html + '</div>';
+  }
+
+  function renderPcbTrace() {
+    return `<svg class="pcb-trace" viewBox="0 0 400 54" preserveAspectRatio="none"><path d="M0 16 H120 L146 42 H400" fill="none" stroke="#52d188" stroke-width="1.3"/></svg>`;
+  }
+
+  function renderGoldPads() {
+    return '<div class="gold-pads">' + '<span></span>'.repeat(12) + '</div>';
+  }
+
+  function buildFpsChartHtml() {
+    const labels = ['-7s', '-6s', '-5s', '-4s', '-3s', '-2s', '-1s', 'now'];
+    const maxRef = Math.max(60, live.maxObservedFps);
+    const peak = Math.max(...live.fpsHistory);
+    const peakIdx = live.fpsHistory.indexOf(peak);
+    return live.fpsHistory.map((val, idx) => {
+      const activeDots = val > 0 ? Math.max(1, Math.min(10, Math.round((val / maxRef) * 10))) : 0;
+      const isPeak = idx === peakIdx && peak > 0;
+      let dots = '';
+      for (let k = 10; k >= 1; k--) {
+        const cls = k <= activeDots ? (isPeak ? 'dot-cell peak' : 'dot-cell active') : 'dot-cell';
+        dots += `<span class="${cls}"></span>`;
+      }
+      return `
+        <div class="dot-col">
+          ${isPeak ? `<span class="peak-badge">${val}</span>` : ''}
+          ${dots}
+          <span class="dot-col-lbl ${isPeak ? 'peak-lbl' : ''}">${labels[idx]}</span>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function navigate(view) {
+    stopMediaStreams();
+    live.view = view;
+    render();
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
+  function stopMediaStreams() {
+    if (micRaf) { cancelAnimationFrame(micRaf); micRaf = null; }
+    if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; live.micActive = false; live.micLevel = 0; }
+    if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; live.camActive = false; }
+  }
+
+  function renderDashboardView() {
+    const netSummary = live.online
+      ? `${live.netEff || live.netType}${live.downlink != null ? ' · ' + live.downlink + ' Mbps' : ''}`
+      : 'Offline';
+    const batBig = live.batteryLevel != null ? `${live.batteryLevel}<span>%</span>` : `<span>N/A</span>`;
+    const batState = live.batteryLevel != null
+      ? (live.charging ? `Charging${formatDuration(live.chargingTime) ? ' · ' + formatDuration(live.chargingTime) + ' left' : ''}` : `Discharging${formatDuration(live.dischargingTime) ? ' · ' + formatDuration(live.dischargingTime) + ' left' : ''}`)
+      : 'Battery API restricted in this browser';
+    const storagePct = live.storageQuotaMb ? Math.min(100, Math.round((live.storageUsageMb / live.storageQuotaMb) * 100)) : 0;
+    const heapRatio = live.heapLimitMb ? (live.heapUsedMb / live.heapLimitMb) : 0;
+    const head1 = !live.online ? 'Network offline' : (live.batteryLevel != null && live.batteryLevel <= 15 && !live.charging ? 'Low battery' : 'This phone');
+    const head2 = !live.online ? 'check connection' : (live.batteryLevel != null && live.batteryLevel <= 15 && !live.charging ? 'connect charger' : 'live telemetry');
+
+    return `
+      <header class="topbar">
+        <div class="brand-lockup">
+          <div class="brand-avatar">${ICONS.phone}</div>
+          <div>
+            <span class="brand-greeting">${esc(live.platform)}${live.osVersion ? ' ' + esc(live.osVersion) : ''}</span>
+            <span class="brand-name">${esc(live.deviceName)}</span>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <button type="button" class="icon-btn" id="refreshAllBtn" aria-label="Refresh telemetry">${ICONS.refresh}</button>
+          <button type="button" class="icon-btn" id="openSettingsBtn" aria-label="Settings">${ICONS.settings}</button>
+        </div>
+      </header>
+
+      <h1 class="hero-heading">${esc(head1)}<span>${esc(head2)}</span></h1>
+
+      <div class="pill-row">
+        <span class="info-pill"><span class="dot ${live.online ? 'dot-green' : 'dot-red'}"></span>${live.online ? 'Online' : 'Offline'}</span>
+        <span class="info-pill" id="liveSessionPill">${ICONS.clock} ${esc(sessionUptime())}</span>
+        <span class="info-pill">${ICONS.signal} ${esc(netSummary)}</span>
+      </div>
+
+      <section class="pcb-card">
+        <div class="pcb-header">
+          <div class="pcb-pill"><span class="dot ${live.batteryLevel != null ? 'dot-green' : 'dot-amber'}"></span>LIVE BATTERY &amp; HARDWARE</div>
+          ${renderGoldPads()}
+        </div>
+        <div class="temp-big">${batBig}</div>
+        <div class="temp-meta-row">
+          <span class="delta-pill ${live.batteryLevel != null && live.batteryLevel <= 20 ? 'warn' : ''}">${esc(batState)}</span>
+          <span class="volt-text">${live.cores ? live.cores + ' logical cores' : 'Cores N/A'}${live.ramGb ? ' · ~' + live.ramGb + ' GB RAM' : ''}</span>
+        </div>
+        <div class="pcb-footer">
+          <div class="pcb-meta">${esc(live.gpu)}</div>
+          <div class="live-badge"><span class="dot dot-green"></span>REAL</div>
+        </div>
+        ${renderPcbTrace()}
+      </section>
+
+      <section class="quick-grid">
+        <button type="button" class="quick-tile" data-nav="diagnostics">
+          <span class="quick-circle primary">${ICONS.check}</span>
+          <span class="quick-label">Checkup</span>
+        </button>
+        <button type="button" class="quick-tile" data-nav="sensors">
+          <span class="quick-circle">${ICONS.compass}</span>
+          <span class="quick-label">Sensors</span>
+        </button>
+        <button type="button" class="quick-tile" data-nav="display">
+          <span class="quick-circle">${ICONS.screen}</span>
+          <span class="quick-label">Screen</span>
+        </button>
+        <button type="button" class="quick-tile" data-nav="network">
+          <span class="quick-circle">${ICONS.wifi}</span>
+          <span class="quick-label">Network</span>
+        </button>
+      </section>
+
+      <section class="bento-grid">
+        <div class="card gauge-card">
+          ${renderRadialGauge(live.fps, Math.max(60, live.maxObservedFps), 'FPS')}
+          <div class="card-label" id="liveFrameMs">${live.frameMs ? live.frameMs + ' ms/frame' : 'Measuring display...'}</div>
+        </div>
+        <div class="bento-right">
+          <div class="card">
+            <div class="card-label">RAM / JS Heap</div>
+            <div class="metric-val-row">
+              <span class="metric-big">${live.ramGb ? '~' + live.ramGb + ' GB' : 'N/A'}</span>
+              <span class="metric-sub">${live.heapUsedMb != null ? live.heapUsedMb.toFixed(1) + ' MB heap' : 'Device RAM'}</span>
+            </div>
+            ${renderDotMeter(live.heapUsedMb != null ? heapRatio : (live.ramGb ? Math.min(1, live.ramGb / 16) : 0), 14)}
+          </div>
+          <div class="card-dark">
+            <div class="card-label">Browser Storage Quota</div>
+            <div class="metric-val-row">
+              <span class="metric-big">${live.storageUsageMb != null ? formatBytesMb(live.storageUsageMb) : 'N/A'}</span>
+              <span class="metric-sub">${live.storageQuotaMb != null ? 'of ' + formatBytesMb(live.storageQuotaMb) : ''}</span>
+            </div>
+            ${renderDotMeter(storagePct / 100, 14)}
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="activity-head">
+          <div>
+            <div class="card-label">Live frame rate &amp; UI smoothness</div>
+            <div class="metric-big" id="liveFpsVal" style="margin-top:2px;">${live.fps} FPS</div>
+          </div>
+          <span class="net-pill">${live.rtt != null ? 'RTT ' + live.rtt + ' ms' : (live.online ? 'Online' : 'Offline')}</span>
+        </div>
+        <div class="dot-chart" id="liveFpsChart">${buildFpsChartHtml()}</div>
+        <div class="cores-footer">
+          <span class="card-label">Display</span>
+          <span style="font-family:var(--font-mono);font-weight:700;">${live.screenW}×${live.screenH} · ${live.dpr}x · ${live.maxTouchPoints}-pt touch</span>
+        </div>
+      </section>
+
+      <div class="section-head">
+        <span class="section-title">Live hardware tests</span>
+        <span class="section-meta">Real device APIs</span>
+      </div>
+      <section class="manage-list">
+        <button type="button" class="manage-item" data-nav="battery">
+          <span class="manage-icon">${ICONS.battery}</span>
+          <span class="manage-text"><span class="manage-title">Battery &amp; Power</span><span class="manage-sub">Live charge level, state &amp; time remaining</span></span>
+          ${ICONS.arrowRight}
+        </button>
+        <button type="button" class="manage-item" data-nav="storage">
+          <span class="manage-icon">${ICONS.storage}</span>
+          <span class="manage-text"><span class="manage-title">Storage &amp; Persistence</span><span class="manage-sub">Real quota estimate &amp; persistent storage</span></span>
+          ${ICONS.arrowRight}
+        </button>
+        <button type="button" class="manage-item" data-nav="network">
+          <span class="manage-icon">${ICONS.wifi}</span>
+          <span class="manage-text"><span class="manage-title">Network, GPS &amp; Radios</span><span class="manage-sub">Live link speed, RTT, Bluetooth, NFC &amp; GPS fix</span></span>
+          ${ICONS.arrowRight}
+        </button>
+        <button type="button" class="manage-item" data-nav="sensors">
+          <span class="manage-icon">${ICONS.compass}</span>
+          <span class="manage-text"><span class="manage-title">Sensors &amp; IMU</span><span class="manage-sub">Live accelerometer, gyroscope &amp; compass</span></span>
+          ${ICONS.arrowRight}
+        </button>
+        <button type="button" class="manage-item" data-nav="display">
+          <span class="manage-icon">${ICONS.screen}</span>
+          <span class="manage-text"><span class="manage-title">Display, Touch, Audio &amp; Haptics</span><span class="manage-sub">Dead-pixel check, multi-touch pad, speakers &amp; vibrate</span></span>
+          ${ICONS.arrowRight}
+        </button>
+        <button type="button" class="manage-item" data-nav="media">
+          <span class="manage-icon">${ICONS.camera}</span>
+          <span class="manage-text"><span class="manage-title">Camera &amp; Microphone</span><span class="manage-sub">Hardware count, live mic meter &amp; camera check</span></span>
+          ${ICONS.arrowRight}
+        </button>
+        <button type="button" class="manage-item" data-nav="security">
+          <span class="manage-icon">${ICONS.shield}</span>
+          <span class="manage-text"><span class="manage-title">Environment &amp; Permissions</span><span class="manage-sub">HTTPS secure context, WebGL &amp; permission states</span></span>
+          ${ICONS.arrowRight}
+        </button>
+        <button type="button" class="manage-item" data-nav="diagnostics">
+          <span class="manage-icon">${ICONS.activity}</span>
+          <span class="manage-text"><span class="manage-title">Full Hardware Report</span><span class="manage-sub">Verify all available APIs &amp; export report</span></span>
+          ${ICONS.arrowRight}
+        </button>
+      </section>
+
+      <section class="card-dark health-card">
+        <div class="health-head">
+          <div class="health-title">Hardware <span>profile</span></div>
+          <div class="health-host">${esc(live.platform)}</div>
+        </div>
+        <div class="health-row">
+          <div class="health-row-top"><span>CPU Cores</span><span>${live.cores ? live.cores + ' logical threads' : 'Restricted'}</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${live.cores ? Math.min(100, (live.cores / 12) * 100) : 0}%"></div></div>
+        </div>
+        <div class="health-row">
+          <div class="health-row-top"><span>Device Memory</span><span>${live.ramGb ? '~' + live.ramGb + ' GB (browser cap 8 GB)' : 'Restricted'}</span></div>
+          <div class="bar-track"><div class="bar-fill blue" style="width:${live.ramGb ? Math.min(100, (live.ramGb / 8) * 100) : 0}%"></div></div>
+        </div>
+        <div class="health-row">
+          <div class="health-row-top"><span>Battery</span><span>${live.batteryLevel != null ? live.batteryLevel + '% · ' + (live.charging ? 'Charging' : 'On battery') : 'Restricted'}</span></div>
+          <div class="bar-track"><div class="bar-fill ${live.batteryLevel != null && live.batteryLevel < 20 ? 'red' : ''}" style="width:${live.batteryLevel || 0}%"></div></div>
+        </div>
+        <div class="spec-pills">
+          <span class="spec-pill">${live.screenW}×${live.screenH} @ ${live.dpr}x</span>
+          <span class="spec-pill">${live.gamutP3 ? 'Display P3' : 'sRGB'}</span>
+          <span class="spec-pill">${live.hdr ? 'HDR' : 'SDR'}</span>
+          <span class="spec-pill">${live.secureContext ? 'HTTPS Secure' : 'Non-HTTPS'}</span>
+          ${live.arch ? `<span class="spec-pill">${esc(live.arch)}</span>` : ''}
+        </div>
+      </section>
+    `;
+  }
+
+  function renderBatteryView() {
+    return `
+      <header class="topbar">
+        <button type="button" class="icon-btn" data-nav="dashboard" aria-label="Back">${ICONS.back}</button>
+        <div class="topbar-title">Battery &amp; Power</div>
+        <button type="button" class="icon-btn" id="refreshBatBtn" aria-label="Refresh">${ICONS.refresh}</button>
+      </header>
+      <div class="card">
+        <div class="kpi-strip">
+          <div><div class="kpi-val">${live.batteryLevel != null ? live.batteryLevel + '%' : 'N/A'}</div><div class="kpi-lbl">Level</div></div>
+          <div><div class="kpi-val">${live.charging == null ? 'N/A' : (live.charging ? 'Yes' : 'No')}</div><div class="kpi-lbl">Charging</div></div>
+          <div><div class="kpi-val">${formatDuration(live.chargingTime) || '—'}</div><div class="kpi-lbl">To Full</div></div>
+          <div><div class="kpi-val">${formatDuration(live.dischargingTime) || '—'}</div><div class="kpi-lbl">Remaining</div></div>
+        </div>
+        <div class="kpi-foot">${live.batterySupported ? 'Live readings from Web Battery Status API.' : 'Your browser restricts Battery Status API access. Open in Android Chrome for live readings.'}</div>
+      </div>
+      <div class="card" style="margin-top:12px;">
+        <div style="font-weight:700;margin-bottom:4px;">OS-level telemetry note</div>
+        <div class="section-meta">Web browsers do not expose battery cell temperature, voltage, or cycle count for privacy and security. Only level, charging status, and charge/discharge time are provided by the OS to the browser.</div>
+      </div>
+    `;
+  }
+
+  function renderStorageView() {
+    const pct = live.storageQuotaMb ? Math.min(100, (live.storageUsageMb / live.storageQuotaMb) * 100) : 0;
+    return `
+      <header class="topbar">
+        <button type="button" class="icon-btn" data-nav="dashboard" aria-label="Back">${ICONS.back}</button>
+        <div class="topbar-title">Storage &amp; Quota</div>
+        <button type="button" class="icon-btn" id="refreshStoBtn" aria-label="Refresh">${ICONS.refresh}</button>
+      </header>
+      <div class="card" style="margin-bottom:12px;">
+        <div class="card-label">Origin storage estimate (real)</div>
+        <div class="metric-big" style="margin:6px 0;">${formatBytesMb(live.storageUsageMb)} <span class="metric-sub">of ${formatBytesMb(live.storageQuotaMb)}</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:${pct.toFixed(1)}%"></div></div>
+        <div class="section-meta" style="margin-top:10px;">Persistent storage: <strong>${live.storagePersisted === true ? 'Granted' : (live.storagePersisted === false ? 'Not granted' : 'Unavailable')}</strong></div>
+        <div class="action-bar">
+          <button type="button" class="btn btn-primary" id="reqPersistBtn">Request persistent storage</button>
+          <button type="button" class="btn btn-danger" id="clearLocalBtn">Clear app data</button>
+        </div>
+      </div>
+      <div class="card">
+        <div style="font-weight:700;margin-bottom:4px;">Memory snapshot</div>
+        <div class="section-meta">Device RAM: ${live.ramGb ? '~' + live.ramGb + ' GB' : 'Restricted by browser'} · JS Heap Used: ${live.heapUsedMb != null ? live.heapUsedMb.toFixed(2) + ' MB / ' + live.heapLimitMb.toFixed(0) + ' MB' : 'Restricted in this browser'}</div>
+      </div>
+    `;
+  }
+
+  function renderNetworkView() {
+    return `
+      <header class="topbar">
+        <button type="button" class="icon-btn" data-nav="dashboard" aria-label="Back">${ICONS.back}</button>
+        <div class="topbar-title">Network, GPS &amp; Radios</div>
+        <button type="button" class="icon-btn" id="refreshNetBtn" aria-label="Refresh">${ICONS.refresh}</button>
+      </header>
+      <div class="card" style="margin-bottom:12px;">
+        <div class="kpi-strip">
+          <div><div class="kpi-val">${live.online ? 'Online' : 'Offline'}</div><div class="kpi-lbl">Status</div></div>
+          <div><div class="kpi-val">${esc(live.netEff || live.netType)}</div><div class="kpi-lbl">Link</div></div>
+          <div><div class="kpi-val">${live.downlink != null ? live.downlink + ' Mbps' : 'N/A'}</div><div class="kpi-lbl">Downlink</div></div>
+          <div><div class="kpi-val">${live.rtt != null ? live.rtt + ' ms' : 'N/A'}</div><div class="kpi-lbl">RTT</div></div>
+        </div>
+        <div class="kpi-foot">Data Saver: ${live.saveData ? 'Enabled' : 'Off'} · Live Network Information API</div>
+      </div>
+
+      <div class="manage-list" style="margin-bottom:14px;">
+        <div class="manage-item" style="cursor:default;"><span class="manage-text"><span class="manage-title">Web Bluetooth API</span><span class="manage-sub">Hardware BLE scan capability</span></span><span class="badge ${live.bluetoothSupported ? 'badge-green' : 'badge-gray'}">${live.bluetoothSupported ? 'AVAILABLE' : 'UNSUPPORTED'}</span></div>
+        <div class="manage-item" style="cursor:default;"><span class="manage-text"><span class="manage-title">Web NFC API</span><span class="manage-sub">Android Chrome NDEF reader</span></span><span class="badge ${live.nfcSupported ? 'badge-green' : 'badge-gray'}">${live.nfcSupported ? 'AVAILABLE' : 'UNSUPPORTED'}</span></div>
+      </div>
+
+      <div class="card">
+        <div class="row-between">
+          <div>
+            <div style="font-weight:700;">GNSS / GPS Hardware Fix</div>
+            <div class="section-meta">${esc(live.gpsStatus)}</div>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="testGpsBtn">Test GPS</button>
+        </div>
+        ${live.gps ? `
+          <div class="sensor-grid" style="margin-top:12px;">
+            <div class="sensor-card"><div class="card-label">Coordinates</div><div class="sensor-val">${live.gps.lat.toFixed(5)}, ${live.gps.lon.toFixed(5)}</div></div>
+            <div class="sensor-card"><div class="card-label">Accuracy</div><div class="sensor-val">±${Math.round(live.gps.acc)} m</div></div>
+          </div>
+        ` : ''}
+      </div>
+    `;
+  }
+
+  function renderSensorsView() {
+    const fmt = v => v == null ? '—' : v.toFixed(2);
+    return `
+      <header class="topbar">
+        <button type="button" class="icon-btn" data-nav="dashboard" aria-label="Back">${ICONS.back}</button>
+        <div class="topbar-title">Live Sensors &amp; IMU</div>
+        <div style="width:44px;"></div>
+      </header>
+      <div class="card" style="margin-bottom:14px;">
+        <div class="row-between">
+          <div>
+            <div style="font-weight:700;">Hardware Motion &amp; Orientation</div>
+            <div class="section-meta">${esc(live.sensorsStatus)}</div>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="toggleSensorsBtn">${live.sensorsActive ? 'Stop' : 'Start live sensors'}</button>
+        </div>
+      </div>
+      <div class="sensor-grid">
+        <div class="sensor-card"><div class="card-label">Accelerometer (m/s²)</div><div class="sensor-val" id="sAccel">X ${fmt(live.accel.x)} · Y ${fmt(live.accel.y)} · Z ${fmt(live.accel.z)}</div></div>
+        <div class="sensor-card"><div class="card-label">Gyroscope (°/s)</div><div class="sensor-val" id="sGyro">α ${fmt(live.gyro.a)} · β ${fmt(live.gyro.b)} · γ ${fmt(live.gyro.g)}</div></div>
+        <div class="sensor-card"><div class="card-label">Compass / Tilt (°)</div><div class="sensor-val" id="sOrient">α ${fmt(live.orient.a)} · β ${fmt(live.orient.b)} · γ ${fmt(live.orient.g)}</div></div>
+        <div class="sensor-card"><div class="card-label">Screen Orientation</div><div class="sensor-val">${esc(live.orientation)}</div></div>
+      </div>
+    `;
+  }
+
+  function renderDisplayView() {
+    return `
+      <header class="topbar">
+        <button type="button" class="icon-btn" data-nav="dashboard" aria-label="Back">${ICONS.back}</button>
+        <div class="topbar-title">Display, Touch &amp; Audio</div>
+        <div style="width:44px;"></div>
+      </header>
+      <div class="card" style="margin-bottom:14px;">
+        <div class="card-label">Detected panel specs</div>
+        <div class="metric-big" style="margin-top:4px;">${live.screenW} × ${live.screenH} <span class="metric-sub">@ ${live.dpr}x DPR</span></div>
+        <div class="section-meta" style="margin-top:4px;">Viewport ${live.viewportW}×${live.viewportH} · ${live.colorDepth}-bit · ${live.gamutP3 ? 'Display P3' : 'sRGB'} · Measured ${live.fps} Hz</div>
+        <div class="action-bar">
+          <button type="button" class="btn btn-primary" id="startPixelTestBtn">Dead-pixel screen test</button>
+          <button type="button" class="btn" id="toneLeftBtn">Left speaker</button>
+          <button type="button" class="btn" id="toneRightBtn">Right speaker</button>
+          <button type="button" class="btn" id="vibeTestBtn">Test vibration</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="row-between" style="margin-bottom:10px;">
+          <div>
+            <div style="font-weight:700;">Multi-touch digitizer test</div>
+            <div class="section-meta">Reported max touch points: ${live.maxTouchPoints} · Touch pad below with multiple fingers</div>
+          </div>
+          <span class="badge badge-green" id="touchCountBadge">${live.touchCount} active</span>
+        </div>
+        <canvas id="touchCanvas" class="touch-pad"></canvas>
+      </div>
+    `;
+  }
+
+  function renderMediaView() {
+    const m = live.mediaDevices;
+    return `
+      <header class="topbar">
+        <button type="button" class="icon-btn" data-nav="dashboard" aria-label="Back">${ICONS.back}</button>
+        <div class="topbar-title">Camera &amp; Microphone</div>
+        <button type="button" class="icon-btn" id="refreshMediaBtn" aria-label="Refresh">${ICONS.refresh}</button>
+      </header>
+      <div class="card" style="margin-bottom:14px;">
+        <div class="kpi-strip">
+          <div><div class="kpi-val">${m.video}</div><div class="kpi-lbl">Cameras</div></div>
+          <div><div class="kpi-val">${m.audioIn}</div><div class="kpi-lbl">Mics</div></div>
+          <div><div class="kpi-val">${m.audioOut}</div><div class="kpi-lbl">Outputs</div></div>
+          <div><div class="kpi-val">${live.vibrateSupported ? 'Yes' : 'No'}</div><div class="kpi-lbl">Haptics</div></div>
+        </div>
+        <div class="kpi-foot">Real hardware counts from MediaDevices API (labels require camera/mic permission).</div>
+      </div>
+
+      <div class="card" style="margin-bottom:14px;">
+        <div class="row-between">
+          <div>
+            <div style="font-weight:700;">Live Microphone Level</div>
+            <div class="section-meta">${live.micActive ? 'Listening to device microphone' : 'Tap Start to test microphone input'}</div>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="toggleMicBtn">${live.micActive ? 'Stop mic' : 'Test mic'}</button>
+        </div>
+        <div class="bar-track" style="margin-top:14px;height:10px;"><div class="bar-fill" id="micMeterBar" style="width:${live.micLevel}%"></div></div>
+      </div>
+
+      <div class="card">
+        <div class="row-between">
+          <div>
+            <div style="font-weight:700;">Live Camera Preview</div>
+            <div class="section-meta">${live.camActive ? 'Camera stream active' : 'Tap Start to verify camera sensor'}</div>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="toggleCamBtn">${live.camActive ? 'Stop camera' : 'Test camera'}</button>
+        </div>
+        <video id="camVideo" class="cam-preview ${live.camActive ? '' : 'hidden'}" autoplay playsinline muted></video>
+      </div>
+    `;
+  }
+
+  function renderSecurityView() {
+    const perms = Object.keys(live.permissions);
+    return `
+      <header class="topbar">
+        <button type="button" class="icon-btn" data-nav="dashboard" aria-label="Back">${ICONS.back}</button>
+        <div class="topbar-title">Environment &amp; Permissions</div>
+        <div style="width:44px;"></div>
+      </header>
+      <div class="card" style="margin-bottom:14px;">
+        <div class="row-between" style="padding:8px 0;border-bottom:1px solid var(--border);"><span>Secure Context (HTTPS)</span><span class="badge ${live.secureContext ? 'badge-green' : 'badge-amber'}">${live.secureContext ? 'SECURE' : 'INSECURE'}</span></div>
+        <div class="row-between" style="padding:8px 0;border-bottom:1px solid var(--border);"><span>Cookies Enabled</span><span class="badge ${live.cookiesEnabled ? 'badge-green' : 'badge-gray'}">${live.cookiesEnabled ? 'YES' : 'NO'}</span></div>
+        <div class="row-between" style="padding:8px 0;border-bottom:1px solid var(--border);"><span>WebGL GPU</span><span class="section-meta" style="text-align:right;">${esc(live.gpu)}</span></div>
+        <div class="row-between" style="padding:8px 0 0;"><span>Service Workers</span><span class="badge ${'serviceWorker' in navigator ? 'badge-green' : 'badge-gray'}">${'serviceWorker' in navigator ? 'SUPPORTED' : 'NO'}</span></div>
+      </div>
+      <div class="section-head"><span class="section-title">Browser permission states</span></div>
+      <div class="manage-list">
+        ${perms.length ? perms.map(p => `
+          <div class="manage-item" style="cursor:default;">
+            <span class="manage-text"><span class="manage-title" style="text-transform:capitalize;">${esc(p)}</span></span>
+            <span class="badge ${live.permissions[p] === 'granted' ? 'badge-green' : (live.permissions[p] === 'denied' ? 'badge-red' : 'badge-gray')}">${esc(live.permissions[p])}</span>
+          </div>
+        `).join('') : '<div class="card">Permissions API unavailable in this browser.</div>'}
+      </div>
+    `;
+  }
+
+  function buildDiagnostics() {
+    return [
+      { name: 'Network Connectivity', status: live.online ? 'PASS' : 'WARN', detail: live.online ? `${live.netEff || live.netType}${live.downlink != null ? ' · ' + live.downlink + ' Mbps' : ''}` : 'Device is offline' },
+      { name: 'Battery Status API', status: live.batteryLevel != null ? 'PASS' : 'INFO', detail: live.batteryLevel != null ? `${live.batteryLevel}% · ${live.charging ? 'Charging' : 'On battery'}` : 'Restricted by browser' },
+      { name: 'CPU & Display Frame Rate', status: live.fps >= 45 ? 'PASS' : 'INFO', detail: `${live.cores || '?'} logical cores · ${live.fps} FPS (${live.frameMs} ms)` },
+      { name: 'GPU Renderer (WebGL)', status: live.gpu && !live.gpu.includes('unavailable') ? 'PASS' : 'WARN', detail: live.gpu },
+      { name: 'Storage Quota API', status: live.storageQuotaMb != null ? 'PASS' : 'INFO', detail: `${formatBytesMb(live.storageUsageMb)} used of ${formatBytesMb(live.storageQuotaMb)}` },
+      { name: 'Display & Multi-Touch', status: 'PASS', detail: `${live.screenW}×${live.screenH} @ ${live.dpr}x · ${live.maxTouchPoints} touch points` },
+      { name: 'Media Hardware', status: live.mediaDevices.checked ? 'PASS' : 'INFO', detail: `${live.mediaDevices.video} camera(s), ${live.mediaDevices.audioIn} mic(s), ${live.mediaDevices.audioOut} output(s)` },
+      { name: 'Secure Context (HTTPS)', status: live.secureContext ? 'PASS' : 'WARN', detail: live.secureContext ? 'Required hardware APIs unlocked' : 'Open over HTTPS or localhost to unlock camera/mic/sensors' }
+    ];
+  }
+
+  function renderDiagnosticsView() {
+    const checks = buildDiagnostics();
+    const passCount = checks.filter(c => c.status === 'PASS').length;
+    return `
+      <header class="topbar">
+        <button type="button" class="icon-btn" data-nav="dashboard" aria-label="Back">${ICONS.back}</button>
+        <div class="topbar-title">Hardware Report</div>
+        <button type="button" class="icon-btn" id="recheckBtn" aria-label="Recheck">${ICONS.refresh}</button>
+      </header>
+      <div class="card-dark" style="margin-bottom:14px;">
+        <div class="row-between">
+          <div>
+            <div class="card-label">Verified subsystems</div>
+            <div style="font-size:2.4rem;font-weight:700;line-height:1.1;margin-top:4px;">${passCount}<span style="color:#7ea38c;">/${checks.length}</span></div>
+          </div>
+          <div class="action-bar" style="margin-top:0;">
+            <button type="button" class="btn btn-primary btn-sm" id="exportTxtBtn">Export .txt</button>
+            <button type="button" class="btn btn-sm" id="exportJsonBtn" style="background:#232823;color:#f3f5f3;">Export .json</button>
+          </div>
+        </div>
+      </div>
+      <div class="device-list">
+        ${checks.map(c => `
+          <div class="card row-between">
+            <div style="min-width:0;">
+              <div style="font-weight:700;">${esc(c.name)}</div>
+              <div class="section-meta" style="word-break:break-word;">${esc(c.detail)}</div>
+            </div>
+            <span class="badge ${c.status === 'PASS' ? 'badge-green' : (c.status === 'WARN' ? 'badge-amber' : 'badge-gray')}">${esc(c.status)}</span>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  function openSettingsModal() {
+    document.getElementById('modalSheet').innerHTML = `
+      <div class="modal-head">
+        <span class="modal-title">Settings</span>
+        <button type="button" class="icon-btn" id="closeModalBtn">${ICONS.close}</button>
+      </div>
+      <div class="field">
+        <label>Appearance</label>
+        <div class="action-bar" style="margin-top:0;">
+          <button type="button" class="btn btn-sm ${prefs.themeMode === 'light' ? 'btn-primary' : ''}" data-set-theme="light">Light</button>
+          <button type="button" class="btn btn-sm ${prefs.themeMode === 'dark' ? 'btn-primary' : ''}" data-set-theme="dark">Dark</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Text scale (${Math.round(prefs.textScale * 100)}%)</label>
+        <div class="action-bar" style="margin-top:0;">
+          <button type="button" class="btn btn-sm" id="scaleDownBtn">A-</button>
+          <button type="button" class="btn btn-sm" id="scaleResetBtn">100%</button>
+          <button type="button" class="btn btn-sm" id="scaleUpBtn">A+</button>
+          <button type="button" class="btn btn-sm" id="toggleFsBtn">Full Screen</button>
+        </div>
+      </div>
+    `;
+    document.getElementById('modalBackdrop').classList.add('open');
+    document.getElementById('closeModalBtn').addEventListener('click', () => document.getElementById('modalBackdrop').classList.remove('open'));
+    document.querySelectorAll('[data-set-theme]').forEach(btn => {
+      btn.addEventListener('click', () => { prefs.themeMode = btn.dataset.setTheme; savePrefs(); applyTheme(); openSettingsModal(); });
+    });
+    document.getElementById('scaleDownBtn').addEventListener('click', () => { prefs.textScale = Math.max(0.8, Number((prefs.textScale - 0.1).toFixed(2))); savePrefs(); applyTheme(); openSettingsModal(); });
+    document.getElementById('scaleResetBtn').addEventListener('click', () => { prefs.textScale = 1; savePrefs(); applyTheme(); openSettingsModal(); });
+    document.getElementById('scaleUpBtn').addEventListener('click', () => { prefs.textScale = Math.min(1.4, Number((prefs.textScale + 0.1).toFixed(2))); savePrefs(); applyTheme(); openSettingsModal(); });
+    document.getElementById('toggleFsBtn').addEventListener('click', () => {
+      document.getElementById('modalBackdrop').classList.remove('open');
+      if (!document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+      else if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+    });
+  }
+
+  document.getElementById('modalBackdrop').addEventListener('click', (e) => {
+    if (e.target.id === 'modalBackdrop') document.getElementById('modalBackdrop').classList.remove('open');
+  });
+
+  function onMotion(e) {
+    if (e.accelerationIncludingGravity) {
+      live.accel = {
+        x: e.accelerationIncludingGravity.x,
+        y: e.accelerationIncludingGravity.y,
+        z: e.accelerationIncludingGravity.z
+      };
+    }
+    if (e.rotationRate) {
+      live.gyro = { a: e.rotationRate.alpha, b: e.rotationRate.beta, g: e.rotationRate.gamma };
+    }
+    live.sensorsStatus = 'Receiving live IMU data';
+    const aEl = document.getElementById('sAccel');
+    const gEl = document.getElementById('sGyro');
+    const f = v => v == null ? '—' : v.toFixed(2);
+    if (aEl) aEl.textContent = `X ${f(live.accel.x)} · Y ${f(live.accel.y)} · Z ${f(live.accel.z)}`;
+    if (gEl) gEl.textContent = `α ${f(live.gyro.a)} · β ${f(live.gyro.b)} · γ ${f(live.gyro.g)}`;
+  }
+
+  function onOrientation(e) {
+    live.orient = { a: e.alpha, b: e.beta, g: e.gamma };
+    const oEl = document.getElementById('sOrient');
+    const f = v => v == null ? '—' : v.toFixed(1);
+    if (oEl) oEl.textContent = `α ${f(live.orient.a)} · β ${f(live.orient.b)} · γ ${f(live.orient.g)}`;
+  }
+
+  async function toggleSensors() {
+    if (live.sensorsActive) {
+      window.removeEventListener('devicemotion', onMotion);
+      window.removeEventListener('deviceorientation', onOrientation);
+      live.sensorsActive = false;
+      live.sensorsStatus = 'Paused';
+      render();
+      return;
+    }
+    try {
+      if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+        const res = await DeviceMotionEvent.requestPermission();
+        if (res !== 'granted') { showToast('Motion sensor permission denied'); return; }
+      }
+      window.addEventListener('devicemotion', onMotion);
+      window.addEventListener('deviceorientation', onOrientation);
+      live.sensorsActive = true;
+      live.sensorsStatus = 'Listening (tilt or move your phone; requires HTTPS on mobile Chrome)';
+      render();
+    } catch (e) {
+      live.sensorsStatus = 'Sensor access blocked in this context';
+      render();
+    }
+  }
+
+  function playTone(pan) {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = pan < 0 ? 440 : 523.25;
+      gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.18, audioCtx.currentTime + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.45);
+      if (audioCtx.createStereoPanner) {
+        const panner = audioCtx.createStereoPanner();
+        panner.pan.value = pan;
+        osc.connect(gain).connect(panner).connect(audioCtx.destination);
+      } else {
+        osc.connect(gain).connect(audioCtx.destination);
+      }
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.48);
+      showToast(pan < 0 ? '440 Hz left channel' : '523 Hz right channel');
+    } catch (e) {
+      showToast('Audio output unavailable');
+    }
+  }
+
+  function initTouchCanvas() {
+    const canvas = document.getElementById('touchCanvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const resize = () => {
+      canvas.width = canvas.clientWidth * (window.devicePixelRatio || 1);
+      canvas.height = canvas.clientHeight * (window.devicePixelRatio || 1);
+      draw([]);
+    };
+    const draw = (pts) => {
+      const dpr = window.devicePixelRatio || 1;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#101410';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#6f8a78';
+      ctx.font = `${12 * dpr}px monospace`;
+      if (!pts.length) {
+        ctx.fillText('Touch or click inside to verify digitizer', 14 * dpr, 26 * dpr);
+      }
+      pts.forEach((p, i) => {
+        ctx.beginPath();
+        ctx.arc(p.x * dpr, p.y * dpr, 22 * dpr, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(46, 204, 113, 0.35)';
+        ctx.fill();
+        ctx.strokeStyle = '#2ecc71';
+        ctx.lineWidth = 2 * dpr;
+        ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(`#${i + 1} (${Math.round(p.x)},${Math.round(p.y)})`, (p.x + 26) * dpr, p.y * dpr);
+      });
+      const badge = document.getElementById('touchCountBadge');
+      if (badge) badge.textContent = `${pts.length} active`;
+    };
+    const handleTouch = (e) => {
+      e.preventDefault();
+      const rect = canvas.getBoundingClientRect();
+      const pts = Array.from(e.touches).map(t => ({ x: t.clientX - rect.left, y: t.clientY - rect.top }));
+      draw(pts);
+    };
+    canvas.addEventListener('touchstart', handleTouch, { passive: false });
+    canvas.addEventListener('touchmove', handleTouch, { passive: false });
+    canvas.addEventListener('touchend', handleTouch, { passive: false });
+    canvas.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'touch') return;
+      const rect = canvas.getBoundingClientRect();
+      draw([{ x: e.clientX - rect.left, y: e.clientY - rect.top }]);
+    });
+    canvas.addEventListener('pointerup', (e) => {
+      if (e.pointerType === 'touch') return;
+      draw([]);
+    });
+    resize();
+  }
+
+  function bindEvents() {
+    document.querySelectorAll('[data-nav]').forEach(el => el.addEventListener('click', () => navigate(el.dataset.nav)));
+    const setBtn = document.getElementById('openSettingsBtn');
+    if (setBtn) setBtn.addEventListener('click', openSettingsModal);
+
+    const refAll = document.getElementById('refreshAllBtn');
+    if (refAll) refAll.addEventListener('click', async () => { await refreshAllProbes(); showToast('Telemetry refreshed'); });
+    const refBat = document.getElementById('refreshBatBtn');
+    if (refBat) refBat.addEventListener('click', async () => { await readBattery(); render(); });
+    const refSto = document.getElementById('refreshStoBtn');
+    if (refSto) refSto.addEventListener('click', async () => { await readStorage(); render(); });
+    const refNet = document.getElementById('refreshNetBtn');
+    if (refNet) refNet.addEventListener('click', () => { readNetwork(); render(); });
+    const refMed = document.getElementById('refreshMediaBtn');
+    if (refMed) refMed.addEventListener('click', async () => { await readMediaDevices(); render(); });
+    const recheck = document.getElementById('recheckBtn');
+    if (recheck) recheck.addEventListener('click', async () => { await refreshAllProbes(); showToast('Checks updated'); });
+
+    const reqPers = document.getElementById('reqPersistBtn');
+    if (reqPers) reqPers.addEventListener('click', async () => {
+      if (navigator.storage && navigator.storage.persist) {
+        live.storagePersisted = await navigator.storage.persist();
+        render();
+        showToast(live.storagePersisted ? 'Persistent storage granted' : 'Persistent storage not granted');
+      } else showToast('Not supported in this browser');
+    });
+    const clrLoc = document.getElementById('clearLocalBtn');
+    if (clrLoc) clrLoc.addEventListener('click', () => {
+      try { localStorage.removeItem(PREFS_KEY); } catch (e) {}
+      showToast('App local preferences cleared');
+    });
+
+    const gpsBtn = document.getElementById('testGpsBtn');
+    if (gpsBtn) gpsBtn.addEventListener('click', () => {
+      if (!navigator.geolocation) { live.gpsStatus = 'Geolocation unsupported'; render(); return; }
+      live.gpsStatus = 'Requesting GPS fix...';
+      render();
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          live.gps = { lat: pos.coords.latitude, lon: pos.coords.longitude, acc: pos.coords.accuracy };
+          live.gpsStatus = 'GPS fix acquired';
+          render();
+        },
+        (err) => {
+          live.gpsStatus = `GPS error: ${err.message}`;
+          render();
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    });
+
+    const sensBtn = document.getElementById('toggleSensorsBtn');
+    if (sensBtn) sensBtn.addEventListener('click', toggleSensors);
+
+    const pixBtn = document.getElementById('startPixelTestBtn');
+    if (pixBtn) pixBtn.addEventListener('click', () => {
+      pixelIdx = 0;
+      const ov = document.getElementById('pixelOverlay');
+      ov.style.background = pixelColors[0];
+      ov.classList.add('open');
+    });
+    const tl = document.getElementById('toneLeftBtn');
+    if (tl) tl.addEventListener('click', () => playTone(-1));
+    const tr = document.getElementById('toneRightBtn');
+    if (tr) tr.addEventListener('click', () => playTone(1));
+    const vb = document.getElementById('vibeTestBtn');
+    if (vb) vb.addEventListener('click', () => {
+      if (navigator.vibrate) { navigator.vibrate([80, 40, 80]); showToast('Vibration triggered'); }
+      else showToast('Vibration API unsupported on this browser');
+    });
+
+    const micBtn = document.getElementById('toggleMicBtn');
+    if (micBtn) micBtn.addEventListener('click', async () => {
+      if (live.micActive) { stopMediaStreams(); render(); return; }
+      try {
+        micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const src = audioCtx.createMediaStreamSource(micStream);
+        const analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 256;
+        src.connect(analyser);
+        const buf = new Uint8Array(analyser.frequencyBinCount);
+        live.micActive = true;
+        render();
+        const step = () => {
+          if (!live.micActive) return;
+          analyser.getByteFrequencyData(buf);
+          let sum = 0;
+          for (let i = 0; i < buf.length; i++) sum += buf[i];
+          const avg = sum / buf.length;
+          live.micLevel = Math.min(100, Math.round((avg / 128) * 100));
+          const bar = document.getElementById('micMeterBar');
+          if (bar) bar.style.width = live.micLevel + '%';
+          micRaf = requestAnimationFrame(step);
+        };
+        step();
+      } catch (e) {
+        showToast('Microphone blocked or unavailable (requires HTTPS)');
+      }
+    });
+
+    const camBtn = document.getElementById('toggleCamBtn');
+    if (camBtn) camBtn.addEventListener('click', async () => {
+      if (live.camActive) { stopMediaStreams(); render(); return; }
+      try {
+        camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+        live.camActive = true;
+        render();
+        const vid = document.getElementById('camVideo');
+        if (vid) vid.srcObject = camStream;
+      } catch (e) {
+        showToast('Camera blocked or unavailable (requires HTTPS)');
+      }
+    });
+
+    const expTxt = document.getElementById('exportTxtBtn');
+    if (expTxt) expTxt.addEventListener('click', () => {
+      const checks = buildDiagnostics();
+      const text = [
+        `OpenPhone Manager — Live Device Report`,
+        `Device: ${live.deviceName} (${live.platform} ${live.osVersion})`,
+        `Date: ${new Date().toISOString()}`,
+        '',
+        ...checks.map(c => `[${c.status}] ${c.name}: ${c.detail}`)
+      ].join('\n');
+      const blob = new Blob([text], { type: 'text/plain' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'phone-hardware-report.txt'; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('Report exported (.txt)');
+    });
+
+    const expJson = document.getElementById('exportJsonBtn');
+    if (expJson) expJson.addEventListener('click', () => {
+      const payload = { timestamp: new Date().toISOString(), device: live.deviceName, platform: live.platform, checks: buildDiagnostics() };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'phone-hardware-report.json'; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('Report exported (.json)');
+    });
+
+    if (live.view === 'display') initTouchCanvas();
+  }
+
+  document.getElementById('pixelOverlay').addEventListener('click', () => {
+    pixelIdx++;
+    const ov = document.getElementById('pixelOverlay');
+    if (pixelIdx >= pixelColors.length) { ov.classList.remove('open'); showToast('Pixel check complete'); }
+    else ov.style.background = pixelColors[pixelIdx];
+  });
+
+  function render() {
+    applyTheme();
+    const root = document.getElementById('app');
+    let html = '';
+    if (live.view === 'dashboard') html = renderDashboardView();
+    else if (live.view === 'battery') html = renderBatteryView();
+    else if (live.view === 'storage') html = renderStorageView();
+    else if (live.view === 'network') html = renderNetworkView();
+    else if (live.view === 'sensors') html = renderSensorsView();
+    else if (live.view === 'display') html = renderDisplayView();
+    else if (live.view === 'media') html = renderMediaView();
+    else if (live.view === 'security') html = renderSecurityView();
+    else if (live.view === 'diagnostics') html = renderDiagnosticsView();
+    else html = renderDashboardView();
+    root.innerHTML = html;
+    bindEvents();
+  }
+
+  async function refreshAllProbes() {
+    detectGpu();
+    readNetwork();
+    readHeap();
+    await Promise.all([detectClientHints(), readBattery(), readStorage(), readMediaDevices(), readPermissions()]);
+    render();
+  }
+
+  window.addEventListener('online', () => { readNetwork(); render(); });
+  window.addEventListener('offline', () => { readNetwork(); render(); });
+  window.addEventListener('resize', () => {
+    live.viewportW = window.innerWidth;
+    live.viewportH = window.innerHeight;
+    if (window.screen.orientation) live.orientation = window.screen.orientation.type;
+  });
+  if (navigator.connection && navigator.connection.addEventListener) {
+    navigator.connection.addEventListener('change', () => { readNetwork(); render(); });
+  }
+  document.addEventListener('fullscreenchange', () => {
+    document.getElementById('fsExitBtn').style.display = document.fullscreenElement ? 'inline-flex' : 'none';
+  });
+  document.getElementById('fsExitBtn').addEventListener('click', () => {
+    if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+  });
+
+  refreshAllProbes();
+  requestAnimationFrame(fpsLoop);
+})();
+</script>
+</body>
+</html>

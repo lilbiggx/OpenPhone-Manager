@@ -1,0 +1,6 @@
+{
+  "name": "OpenPhone Manager",
+  "description": "Real-time device telemetry, hardware diagnostics, and browser permission manager.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
